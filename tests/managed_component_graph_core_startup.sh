@@ -8,7 +8,8 @@ trap 'rm -rf -- "${TEST_DIR}"' EXIT
 source "${REPO_ROOT}/install.sh"
 
 # No listeners, remote rule sets, certificates or credentials. These fixtures
-# demonstrate errors that check accepts but the core startup phase rejects.
+# demonstrate errors rejected at check time by newer cores or at startup by
+# older cores. The managed graph should reject them in both cases.
 jq -n '{outbounds:[{type:"direct",tag:"direct"}],route:{final:"missing"}}' \
   > "${TEST_DIR}/route-final.json"
 jq -n '{outbounds:[{type:"direct",tag:"direct"}],
@@ -48,8 +49,19 @@ for binary_var in SINGBOX_BINARY_113 SINGBOX_BINARY_114; do
   }
   [[ "$("${binary}" version | sed -n 's/^sing-box version //p')" == "${expected_version}" ]]
   for case_name in route-final dns-final dns-dependency dns-cycle; do
+    case "${case_name}" in
+      route-final) expected_error='default outbound not found' ;;
+      dns-final) expected_error='default DNS server not found' ;;
+      dns-dependency) expected_error='dependency[missing] not found' ;;
+      dns-cycle) expected_error='circular server dependency' ;;
+    esac
+    check_status=0
     "${binary}" check -c "${TEST_DIR}/${case_name}.json" \
-      >"${TEST_DIR}/core-check.stdout" 2>"${TEST_DIR}/core-check.stderr"
+      >"${TEST_DIR}/core-check.stdout" 2>"${TEST_DIR}/core-check.stderr" || check_status=$?
+    if [[ "${check_status}" != 0 ]] || singbox_version_at_least "${expected_version}" 1.14.7; then
+      [[ "${check_status}" == 1 ]]
+      grep -Fq "${expected_error}" "${TEST_DIR}/core-check.stderr"
+    fi
     run_status=0
     timeout --signal=TERM --kill-after=2 5 "${binary}" run -c "${TEST_DIR}/${case_name}.json" \
       >"${TEST_DIR}/core-run.stdout" 2>"${TEST_DIR}/core-run.stderr" || run_status=$?
@@ -58,12 +70,6 @@ for binary_var in SINGBOX_BINARY_113 SINGBOX_BINARY_114; do
         "${expected_version}" "${case_name}" "${run_status}" >&2
       exit 1
     }
-    case "${case_name}" in
-      route-final) expected_error='default outbound not found' ;;
-      dns-final) expected_error='default DNS server not found' ;;
-      dns-dependency) expected_error='dependency[missing] not found' ;;
-      dns-cycle) expected_error='circular server dependency' ;;
-    esac
     grep -Fq "${expected_error}" "${TEST_DIR}/core-run.stderr"
     comparison_count=$((comparison_count + 1))
   done

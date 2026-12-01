@@ -4,7 +4,7 @@ Project: https://github.com/KnowSky404/sing-box-vps
 Wiki: https://github.com/KnowSky404/sing-box-vps/wiki
 Runtime authority: install.sh; sbv commands --json for the versioned operation catalog, sbv schema <operation-id> --json for argument/safety/input contracts, and sbv agent capabilities --json for compatible product capabilities.
 Installer authoring: src/install/manifest.txt and source fragments; generate install.sh with bash scripts/build-install.sh, then check with --check.
-Core baseline: sing-box 1.14.4. Use route/outbound direct rules; action:direct is removed. Linux ARM64 1.14.2 and 1.14.4 with_purego namespace use is refused. See **docs/wiki/Protocol-Coverage.md** and Advanced-Components.md for build/evidence boundaries.
+Core baseline: sing-box 1.14.7. Use route/outbound direct rules; action:direct is removed. Linux ARM64 1.14.2 and 1.14.4 with_purego namespace use is refused. See **docs/wiki/Protocol-Coverage.md** and Advanced-Components.md for build/evidence boundaries.
 
 Start with local AGENTS.md. Before each stage, read its required local sections and affected SPECs. For VPS work also read skills/sing-box-vps-operator/SKILL.md.
 For security reviews, read SECURITY.md for scope and evidence, and the review and merge section of docs/wiki/Development.md for PR and current-head automation gates.

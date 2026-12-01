@@ -859,7 +859,7 @@ managed_component_route_rules_validate_json() {
       optional_string("override_address") and
       optional_uint("override_port"; 65535) and
       optional_route_network_strategy("network_strategy") and
-      optional_uint32("fallback_delay") and
+      (optional_uint32("fallback_delay") or optional_duration("fallback_delay")) and
       optional_bool("udp_disable_domain_unmapping") and
       optional_bool("udp_connect") and
       optional_duration("udp_timeout") and

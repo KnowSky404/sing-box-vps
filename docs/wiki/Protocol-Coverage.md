@@ -15,7 +15,13 @@
 
 矩阵基线稳定版：`v1.14.0`
 
-当前项目支持上限：`v1.14.4`（版本信息以仓库为准，本文不跟踪上游最新版本）
+当前项目支持上限：`v1.14.7`（版本信息以仓库为准，本文不跟踪上游最新版本）
+
+2026-12-01 适配 v1.14.7。新版在配置检查阶段校验路由出站和 DNS 服务的引用。
+托管路由的 `fallback_delay` 接受时长字符串，也兼容原整数值。升级继续使用目标核心
+预检原配置，旧 `action: direct` 按下文流程处理。
+[官方发布](https://github.com/SagerNet/sing-box/releases/tag/v1.14.7) ·
+[上游源码差异](https://github.com/SagerNet/sing-box/compare/v1.14.4...v1.14.7)
 
 2026-11-05 稳定版适配：官方最新正式版为
 [v1.14.4](https://github.com/SagerNet/sing-box/releases/tag/v1.14.4)（2026-10-24 发布）。

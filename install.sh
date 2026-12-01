@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 
 # sing-box-vps 一键安装管理脚本 (All-in-One Standalone)
-# Version: 2026112806
+# Version: 2026120101
 # GitHub: https://github.com/KnowSky404/sing-box-vps
 # License: AGPL-3.0
 
 set -euo pipefail
 
 # --- Constants and File Paths ---
-readonly SCRIPT_VERSION="2026112806"
-readonly SB_SUPPORT_MAX_VERSION="1.14.4"
+readonly SCRIPT_VERSION="2026120101"
+readonly SB_SUPPORT_MAX_VERSION="1.14.7"
 # A single IPv6 wildcard socket accepts IPv4 and IPv6 in sing-box on Linux.
 readonly SB_DEFAULT_LISTEN_ADDRESS="::"
 readonly SB_CONFIG_SCHEMA_1_14_MIN_VERSION="1.14.0"
@@ -18482,7 +18482,7 @@ managed_component_route_rules_validate_json() {
       optional_string("override_address") and
       optional_uint("override_port"; 65535) and
       optional_route_network_strategy("network_strategy") and
-      optional_uint32("fallback_delay") and
+      (optional_uint32("fallback_delay") or optional_duration("fallback_delay")) and
       optional_bool("udp_disable_domain_unmapping") and
       optional_bool("udp_connect") and
       optional_duration("udp_timeout") and

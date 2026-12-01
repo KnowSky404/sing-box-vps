@@ -25,7 +25,7 @@ SubMan surface; full configuration, including remote URLs, is available only
 from the explicitly sensitive component export, never list/diagnose.
 
 Component state uses schema version `1` and the current runtime baseline is
-the version shown in the repository README, with sing-box support through `1.14.4`; there is no separate
+the version shown in the repository README, with sing-box support through `1.14.7`; there is no separate
 manual component contract revision. Component-owned `route_rules` use a typed sing-box 1.14 default/logical matcher and
 route-action allowlist; nested rules are match-only and unknown fields/actions
 are rejected before state/CAS or takeover. This closes the arbitrary route JSON
