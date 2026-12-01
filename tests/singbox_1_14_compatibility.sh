@@ -28,6 +28,23 @@ managed_component_route_rules_validate_json '[{"domain":["example.invalid"],"act
 if managed_component_route_rules_validate_json '[{"domain":["example.invalid"],"action":"direct"}]'; then
   fail 'removed direct rule action must be rejected before publication'
 fi
+if [[ -n "${SINGBOX_BINARY_114:-}" ]]; then
+  validation_version=$("${SINGBOX_BINARY_114}" version | sed -n 's/^sing-box version //p')
+fi
+for delay in '"250ms"' '250000000'; do
+  delay_rules=$(jq -cn --argjson delay "${delay}" \
+    '[{domain:["example.invalid"],action:"route-options",fallback_delay:$delay}]')
+  managed_component_route_rules_validate_json "${delay_rules}" || fail 'current duration and legacy numeric fallback_delay should be accepted'
+  if [[ -n "${SINGBOX_BINARY_114:-}" ]] &&
+     { [[ "${delay}" == 250000000 ]] || singbox_version_at_least "${validation_version}" 1.14.7; }; then
+    jq -n --argjson rules "${delay_rules}" \
+      '{outbounds:[{type:"direct",tag:"direct"}],route:{rules:$rules}}' > "${TMP_DIR}/fallback-delay.json"
+    "${SINGBOX_BINARY_114}" check -c "${TMP_DIR}/fallback-delay.json" || fail 'target core rejected route fallback_delay'
+  fi
+done
+if managed_component_route_rules_validate_json '[{"domain":["example.invalid"],"action":"route-options","fallback_delay":true}]'; then
+  fail 'non-duration fallback_delay must be rejected'
+fi
 for rule in '{"domain":["example.invalid"],"action":"direct"}' '{"domain":["example.invalid"],"action":"route","outbound":"direct"}'; do
   jq -n --argjson rule "${rule}" '{route:{rules:[$rule,
     {domain:["manual.invalid"],port:443,action:"route",outbound:"direct"}]}}' > "${SB_PROJECT_DIR}/managed-config.generated.json"
