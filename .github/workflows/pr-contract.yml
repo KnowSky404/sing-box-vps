@@ -43,7 +43,7 @@ jobs:
           bash -n bootstrap.sh
           bash -n uninstall.sh
           bash tests/install_build_sync.sh
-          bash tests/version_metadata_is_consistent.sh
+          bash tests/version_metadata_is_consistent.sh --base "$(git rev-parse HEAD^1)"
           bash tests/readme_mentions_current_versions.sh
           bash tests/wiki_documentation.sh
           bash tests/github_actions_manual_only.sh
