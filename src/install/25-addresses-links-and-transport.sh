@@ -273,8 +273,8 @@ validate_v2ray_transport_state_json() {
       type == "object" and length <= 64 and
       ([keys_unsorted[] | ascii_downcase] | unique | length) == length and
       all(to_entries[];
-        (.key | token) and (.value | header_values) and
         (.key | ascii_downcase) as $key |
+        (.key | token) and (.value | header_values) and
         (["connection","proxy-connection","upgrade","content-length","content-encoding","expect","transfer-encoding","keep-alive",
           "te","trailer","sec-websocket-key","sec-websocket-accept",
           "sec-websocket-version","sec-websocket-extensions"] |
@@ -305,8 +305,8 @@ validate_v2ray_transport_state_json() {
          optional("max_early_data"; type == "number" and floor == . and . >= 0 and . <= 65536) and
          optional("early_data_header_name"; . == "" or token) and
          (if (.early_data_header_name // "") != "" then
-           (.max_early_data // 0) > 0 and
            (.early_data_header_name | ascii_downcase) as $key |
+           (.max_early_data // 0) > 0 and
            (["host","connection","proxy-connection","upgrade","content-length","content-encoding","expect","transfer-encoding","keep-alive",
              "te","trailer","sec-websocket-key","sec-websocket-accept",
              "sec-websocket-version","sec-websocket-extensions"] | index($key) | not) and

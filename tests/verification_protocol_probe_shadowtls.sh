@@ -61,10 +61,10 @@ RUN
 
 client_file="${TMP_DIR}/artifacts/scenarios/fresh/protocol-probes/shadowtls/client.json"
 jq -e '
-  ([.outbounds[] | select(.type == "shadowtls")] | length) == 1 and
-  ([.outbounds[] | select(.type == "http")] | length) == 1 and
   (.outbounds | map(select(.type == "shadowtls"))[0]) as $transport |
   (.outbounds | map(select(.type == "http"))[0]) as $proxy |
+  ([.outbounds[] | select(.type == "shadowtls")] | length) == 1 and
+  ([.outbounds[] | select(.type == "http")] | length) == 1 and
   $transport.tag == "shadowtls-transport" and
   $transport.server == "127.0.0.1" and $transport.server_port == 18444 and
   $transport.password == "shadow-password" and $transport.tls.enabled == true and

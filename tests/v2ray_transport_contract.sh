@@ -263,7 +263,7 @@ assert_profile native_trojan trojan '{"type":"none"}' tls '' 1.14.0 \
   '.transport == null and .listen_networks == ["tcp"] and .tls_alpn == [] and .required_build_tags == []'
 assert_profile quic_tls vmess '{"type":"quic"}' tls '' 1.14.0 \
   '.transport.type == "quic" and .listen_networks == ["udp"] and .tls_alpn == ["h3"] and .required_build_tags == ["with_quic"]'
-assert_profile http_tls vmess "${HTTP_JSON}" tls '' 1.14.0 \
+assert_profile http_tls vmess "${HTTP_JSON}" tls '' "${SB_SUPPORT_MAX_VERSION}" \
   '.transport.type == "http" and .listen_networks == ["tcp"] and .tls_alpn == ["h2"] and .transport.headers["X-Display"] == "值; comma, quote \" dollar $ ampersand &"'
 assert_profile ws_tls trojan '{"type":"ws","path":"/socket","headers":{"Host":"例え.テスト"}}' tls '' 1.14.0 \
   '.transport.type == "ws" and .listen_networks == ["tcp"] and .tls_alpn == ["http/1.1"] and .transport.headers.Host == "例え.テスト"'
@@ -306,7 +306,8 @@ assert_profile_invalid bad_family vless-reality '{"type":"none"}' disabled '' 1.
 assert_profile_invalid bad_family_empty '' '{"type":"none"}' disabled '' 1.14.0
 assert_profile_invalid bad_security vmess '{"type":"none"}' self-signed '' 1.14.0
 assert_profile_invalid old_core vmess '{"type":"none"}' disabled '' 1.12.99
-assert_profile_invalid above_max_core vmess '{"type":"none"}' disabled '' 1.14.5
+next_patch="${SB_SUPPORT_MAX_VERSION%.*}.$((${SB_SUPPORT_MAX_VERSION##*.} + 1))"
+assert_profile_invalid above_max_core vmess '{"type":"none"}' disabled '' "${next_patch}"
 assert_profile_invalid malformed_core vmess '{"type":"none"}' disabled '' 1.14
 assert_profile_invalid latest_core vmess '{"type":"none"}' disabled '' latest
 assert_profile_invalid invalid_profile_secret vmess "${SECRET_JSON}" disabled '' 1.14.0 "${SECRET}"

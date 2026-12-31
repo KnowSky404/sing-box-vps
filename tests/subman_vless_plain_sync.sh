@@ -61,6 +61,15 @@ printf '%s\n' "${MOCK_PAYLOADS[@]}" | jq -s -e \
 jq -e 'length==2 and (map(.code)|sort)==["vless_plain_tls_certificate_uri_unrepresentable","vless_plain_transport_uri_unrepresentable"] and
   all(.[]; .instance_id|IN("certificate","custom-header"))' <<< "${SUBMAN_VLESS_PLAIN_WARNINGS_JSON}" >/dev/null
 
+for headers in '{"HOST":"edge.example"}' '{"Host":["edge.example"]}'; do
+  variant="${TMP_DIR}/ws-host.json"
+  jq --argjson headers "${headers}" '(.instances[] | select(.id=="system-ws") | .transport.headers) = $headers' \
+    "${store_file}" > "${variant}"
+  chmod 600 "${variant}"
+  uri=$(build_vless_plain_subman_uri_from_store "${variant}" 198.51.100.21 system-ws alice 'WS')
+  [[ "${uri}" == *'&host=edge.example#WS' ]]
+done
+
 if build_vless_plain_subman_uri_from_store "${store_file}" 198.51.100.21 certificate cert 'Certificate'; then
   printf 'certificate-trust VLESS URI was unexpectedly accepted\n' >&2
   exit 1

@@ -944,7 +944,11 @@ build_vless_plain_uri_from_outbound() {
     http|ws)
       path=$(jq -r '.transport.path // empty' <<< "${outbound}") || return 1
       if [[ -n "${path}" ]]; then encoded=$(jq -rn --arg value "${path}" '$value|@uri') || return 1; query="${query}&path=${encoded}"; fi
-      host=$(jq -r '.transport.headers.Host // .transport.headers.host // (if (.transport.host|type) == "array" then .transport.host[0] // empty else .transport.host // empty end)' <<< "${outbound}") || return 1
+      host=$(jq -r '
+        .transport |
+        ([(.headers // {} | to_entries[]) | select((.key | ascii_downcase) == "host") | .value][0] // .host) |
+        if type == "array" then .[0] // empty else . // empty end
+      ' <<< "${outbound}") || return 1
       if [[ -n "${host}" ]]; then encoded=$(jq -rn --arg value "${host}" '$value|@uri') || return 1; query="${query}&host=${encoded}"; fi
       ;;
     grpc)
