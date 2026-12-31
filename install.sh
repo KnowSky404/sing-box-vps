@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 
 # sing-box-vps 一键安装管理脚本 (All-in-One Standalone)
-# Version: 2026122501
+# Version: 2026123101
 # GitHub: https://github.com/KnowSky404/sing-box-vps
 # License: AGPL-3.0
 
 set -euo pipefail
 
 # --- Constants and File Paths ---
-readonly SCRIPT_VERSION="2026122501"
-readonly SB_SUPPORT_MAX_VERSION="1.14.11"
+readonly SCRIPT_VERSION="2026123101"
+readonly SB_SUPPORT_MAX_VERSION="1.14.12"
 # A single IPv6 wildcard socket accepts IPv4 and IPv6 in sing-box on Linux.
 readonly SB_DEFAULT_LISTEN_ADDRESS="::"
 readonly SB_CONFIG_SCHEMA_1_14_MIN_VERSION="1.14.0"
@@ -25711,8 +25711,8 @@ validate_v2ray_transport_state_json() {
       type == "object" and length <= 64 and
       ([keys_unsorted[] | ascii_downcase] | unique | length) == length and
       all(to_entries[];
-        (.key | token) and (.value | header_values) and
         (.key | ascii_downcase) as $key |
+        (.key | token) and (.value | header_values) and
         (["connection","proxy-connection","upgrade","content-length","content-encoding","expect","transfer-encoding","keep-alive",
           "te","trailer","sec-websocket-key","sec-websocket-accept",
           "sec-websocket-version","sec-websocket-extensions"] |
@@ -25743,8 +25743,8 @@ validate_v2ray_transport_state_json() {
          optional("max_early_data"; type == "number" and floor == . and . >= 0 and . <= 65536) and
          optional("early_data_header_name"; . == "" or token) and
          (if (.early_data_header_name // "") != "" then
-           (.max_early_data // 0) > 0 and
            (.early_data_header_name | ascii_downcase) as $key |
+           (.max_early_data // 0) > 0 and
            (["host","connection","proxy-connection","upgrade","content-length","content-encoding","expect","transfer-encoding","keep-alive",
              "te","trailer","sec-websocket-key","sec-websocket-accept",
              "sec-websocket-version","sec-websocket-extensions"] | index($key) | not) and
@@ -26771,8 +26771,8 @@ vless_plain_share_transport_supported() {
            ((.headers.Host // .headers.host) | type == "string"))) and
         ((.host // []) | if type == "array" then length <= 1 else true end)' <<< "${transport_json}" >/dev/null ;;
     ws)
-      jq -e '((keys_unsorted - ["type","path","headers"] | length) == 0) and
-        ((.headers // {}) | keys_unsorted | map(ascii_downcase) | unique) as $keys |
+      jq -e '((.headers // {}) | keys_unsorted | map(ascii_downcase) | unique) as $keys |
+        ((keys_unsorted - ["type","path","headers"] | length) == 0) and
         ($keys == [] or $keys == ["host"])' <<< "${transport_json}" >/dev/null ;;
     grpc) jq -e '(keys_unsorted - ["type","service_name"] | length) == 0' <<< "${transport_json}" >/dev/null ;;
     *) return 1 ;;
@@ -28979,7 +28979,11 @@ build_vless_plain_uri_from_outbound() {
     http|ws)
       path=$(jq -r '.transport.path // empty' <<< "${outbound}") || return 1
       if [[ -n "${path}" ]]; then encoded=$(jq -rn --arg value "${path}" '$value|@uri') || return 1; query="${query}&path=${encoded}"; fi
-      host=$(jq -r '.transport.headers.Host // .transport.headers.host // (if (.transport.host|type) == "array" then .transport.host[0] // empty else .transport.host // empty end)' <<< "${outbound}") || return 1
+      host=$(jq -r '
+        .transport |
+        ([(.headers // {} | to_entries[]) | select((.key | ascii_downcase) == "host") | .value][0] // .host) |
+        if type == "array" then .[0] // empty else . // empty end
+      ' <<< "${outbound}") || return 1
       if [[ -n "${host}" ]]; then encoded=$(jq -rn --arg value "${host}" '$value|@uri') || return 1; query="${query}&host=${encoded}"; fi
       ;;
     grpc)

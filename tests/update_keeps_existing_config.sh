@@ -61,12 +61,12 @@ get_arch() { ARCH="amd64"; }
 install_dependencies() { :; }
 save_warp_route_settings() { :; }
 install_binary() {
-  cat > "${SINGBOX_BIN_PATH}" <<'EOF'
+  cat > "${SINGBOX_BIN_PATH}" <<EOF
 #!/usr/bin/env bash
 
-case "${1:-}" in
+case "\${1:-}" in
   version)
-    printf 'sing-box version 1.14.4\n'
+    printf 'sing-box version ${SB_SUPPORT_MAX_VERSION}\n'
     ;;
   check)
     exit 0

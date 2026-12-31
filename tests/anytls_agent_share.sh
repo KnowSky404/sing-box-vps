@@ -84,6 +84,8 @@ jq -e '.protocol=="anytls" and (.links|length)==0 and (.outbounds|length)==2 and
     (.tls.certificate? == null)) and (.warnings[0].code=="anytls_standard_uri_unavailable")' \
   <<< "${links}" >/dev/null
 
+# Keep node enumeration on the same fixture address without a public IP lookup.
+get_public_ip() { printf '203.0.113.44'; }
 nodes=$(agent_cli nodes --json)
 jq -e '.ok==true and ([.data.nodes[]|select(.protocol=="anytls")]|length)==2 and
   all(.data.nodes[]|select(.protocol=="anytls"); (.password? == null) and (.outbound? == null))' \

@@ -442,6 +442,8 @@ start_client() {
       outbounds:[$outbound,{type:"direct",tag:"direct"}],route:{final:$tag}}' \
     > "$TMP_DIR/client.json"
   "$SINGBOX_BIN_PATH" check -c "$TMP_DIR/client.json" > "$TMP_DIR/client-check.log" 2>&1
+  # Clear the previous client's startup marker before the background fork.
+  : > "$TMP_DIR/client.log"
   "$SINGBOX_BIN_PATH" run -c "$TMP_DIR/client.json" > "$TMP_DIR/client.log" 2>&1 &
   client_pid=$!
   for _ in {1..300}; do

@@ -665,8 +665,8 @@ vless_plain_share_transport_supported() {
            ((.headers.Host // .headers.host) | type == "string"))) and
         ((.host // []) | if type == "array" then length <= 1 else true end)' <<< "${transport_json}" >/dev/null ;;
     ws)
-      jq -e '((keys_unsorted - ["type","path","headers"] | length) == 0) and
-        ((.headers // {}) | keys_unsorted | map(ascii_downcase) | unique) as $keys |
+      jq -e '((.headers // {}) | keys_unsorted | map(ascii_downcase) | unique) as $keys |
+        ((keys_unsorted - ["type","path","headers"] | length) == 0) and
         ($keys == [] or $keys == ["host"])' <<< "${transport_json}" >/dev/null ;;
     grpc) jq -e '(keys_unsorted - ["type","service_name"] | length) == 0' <<< "${transport_json}" >/dev/null ;;
     *) return 1 ;;
